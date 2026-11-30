@@ -1,4 +1,4 @@
-// BlurShield Popup Controller - 3-Tab Architecture
+// ZeroLeak Popup Controller - 3-Tab Architecture
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Navigation Tabs
@@ -106,11 +106,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadAllData();
 
   function loadAllData() {
-    chrome.storage.local.get(['blurshield_settings', 'blurshield_rules'], (result) => {
-      if (result.blurshield_settings) {
-        currentSettings = { ...currentSettings, ...result.blurshield_settings };
+    chrome.storage.local.get(['zeroleak_settings', 'zeroleak_rules'], (result) => {
+      if (result.zeroleak_settings) {
+        currentSettings = { ...currentSettings, ...result.zeroleak_settings };
       }
-      currentRules = result.blurshield_rules || {};
+      currentRules = result.zeroleak_rules || {};
 
       renderSettingsUI();
       renderRulesUI();
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function saveSettings() {
-    chrome.storage.local.set({ blurshield_settings: currentSettings }, () => {
+    chrome.storage.local.set({ zeroleak_settings: currentSettings }, () => {
       renderSettingsUI();
       notifyTabsStateChange();
     });
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function deleteRule(ruleId) {
     if (!currentRules[currentDomain]) return;
     currentRules[currentDomain] = currentRules[currentDomain].filter(r => r.id !== ruleId);
-    chrome.storage.local.set({ blurshield_rules: currentRules }, () => {
+    chrome.storage.local.set({ zeroleak_rules: currentRules }, () => {
       renderRulesUI();
       notifyTabsStateChange();
     });
@@ -378,7 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       createdAt: Date.now()
     });
 
-    chrome.storage.local.set({ blurshield_rules: currentRules }, () => {
+    chrome.storage.local.set({ zeroleak_rules: currentRules }, () => {
       manualTextInput.value = '';
       textMaskPanel.style.display = 'none';
       renderRulesUI();
@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnModalConfirm.addEventListener('click', () => {
     confirmModal.style.display = 'none';
     currentRules[currentDomain] = [];
-    chrome.storage.local.set({ blurshield_rules: currentRules }, () => {
+    chrome.storage.local.set({ zeroleak_rules: currentRules }, () => {
       renderRulesUI();
       notifyTabsStateChange();
       if (activeTab && activeTab.id) {
@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentRules, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `blurshield_rules_${Date.now()}.json`);
+    downloadAnchor.setAttribute("download", `zeroleak_rules_${Date.now()}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -556,7 +556,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const imported = JSON.parse(event.target.result);
         if (typeof imported === 'object') {
           currentRules = { ...currentRules, ...imported };
-          chrome.storage.local.set({ blurshield_rules: currentRules }, () => {
+          chrome.storage.local.set({ zeroleak_rules: currentRules }, () => {
             renderRulesUI();
             notifyTabsStateChange();
             showToast('Rules successfully imported!');

@@ -1,11 +1,11 @@
-// BlurShield Production Content Script (Manifest V3)
+﻿// ZeroLeak Production Content Script (Manifest V3)
 // Features: Zero-FOUC Pre-Paint Injection, Element Blur + 1-to-1 Phrase Masking (*, #, $, •, X), Anti-Dynamic Class Sanitizer, Targeted Mutation TreeWalker
 
 (function () {
   'use strict';
 
-  if (window.__blurShieldInjected) return;
-  window.__blurShieldInjected = true;
+  if (window.__ZeroLeakInjected) return;
+  window.__ZeroLeakInjected = true;
 
   const currentHost = window.location.protocol === 'file:' ? 'Local File' : (window.location.hostname || 'unknown');
   let isPickerActive = false;
@@ -70,10 +70,10 @@
       `;
     }
 
-    let styleEl = document.getElementById('blurshield-pre-paint-style');
+    let styleEl = document.getElementById('zeroleak-pre-paint-style');
     if (!styleEl) {
       styleEl = document.createElement('style');
-      styleEl.id = 'blurshield-pre-paint-style';
+      styleEl.id = 'zeroleak-pre-paint-style';
       const target = document.head || document.documentElement;
       if (target) target.appendChild(styleEl);
     }
@@ -81,7 +81,7 @@
   }
 
   function removePrePaintStyles() {
-    const styleEl = document.getElementById('blurshield-pre-paint-style');
+    const styleEl = document.getElementById('zeroleak-pre-paint-style');
     if (styleEl && styleEl.parentNode) {
       styleEl.parentNode.removeChild(styleEl);
     }
@@ -92,26 +92,26 @@
   // =========================================================================
 
   function loadAndApply() {
-    chrome.storage.local.get(['blurshield_settings', 'blurshield_rules'], (result) => {
+    chrome.storage.local.get(['zeroleak_settings', 'zeroleak_rules'], (result) => {
       if (chrome.runtime.lastError) return;
 
-      currentSettings = { ...currentSettings, ...(result.blurshield_settings || {}) };
-      const allRules = result.blurshield_rules || {};
+      currentSettings = { ...currentSettings, ...(result.zeroleak_settings || {}) };
+      const allRules = result.zeroleak_rules || {};
       currentRules = allRules[currentHost] || [];
 
       injectPrePaintStyles(currentRules, currentSettings);
 
       document.documentElement.setAttribute(
-        'data-blurshield-hover-reveal',
+        'data-zeroleak-hover-reveal',
         (currentSettings.masterEnabled && currentSettings.hoverReveal) ? 'true' : 'false'
       );
 
       document.documentElement.style.setProperty(
-        '--blurshield-amount',
+        '--zeroleak-amount',
         `${currentSettings.blurIntensity || 8}px`
       );
       document.documentElement.style.setProperty(
-        '--blurshield-phrase-color',
+        '--zeroleak-phrase-color',
         (!currentSettings.phraseColor || currentSettings.phraseColor === 'auto')
           ? 'inherit'
           : currentSettings.phraseColor
@@ -146,32 +146,32 @@
     }
 
     document.documentElement.setAttribute(
-      'data-blurshield-hover-reveal',
+      'data-zeroleak-hover-reveal',
       currentSettings.hoverReveal ? 'true' : 'false'
     );
 
     injectPrePaintStyles(currentRules, currentSettings);
 
     const char = currentSettings.phraseChar || '*';
-    const hoverClass = currentSettings.hoverReveal ? 'blurshield-hover-reveal' : '';
+    const hoverClass = currentSettings.hoverReveal ? 'zeroleak-hover-reveal' : '';
 
     // 1. Synchronize all ALREADY-MASKED element containers
     const activeElementIds = new Set(
       currentRules.filter(r => r.type === 'element').map(r => r.id)
     );
 
-    document.querySelectorAll('.blurshield-masked-element').forEach((el) => {
-      const ruleId = el.getAttribute('data-blurshield-id');
+    document.querySelectorAll('.zeroleak-masked-element').forEach((el) => {
+      const ruleId = el.getAttribute('data-zeroleak-id');
       // If the rule was deleted, unblur and restore the element immediately
       if (ruleId && !activeElementIds.has(ruleId)) {
-        el.classList.remove('blurshield-masked-element', 'blurshield-hover-reveal');
-        el.removeAttribute('data-blurshield-id');
+        el.classList.remove('zeroleak-masked-element', 'zeroleak-hover-reveal');
+        el.removeAttribute('data-zeroleak-id');
         el.style.filter = '';
       } else {
         if (currentSettings.hoverReveal) {
-          el.classList.add('blurshield-hover-reveal');
+          el.classList.add('zeroleak-hover-reveal');
         } else {
-          el.classList.remove('blurshield-hover-reveal');
+          el.classList.remove('zeroleak-hover-reveal');
         }
       }
     });
@@ -183,7 +183,7 @@
         .map(r => r.text.trim().toLowerCase())
     );
 
-    document.querySelectorAll('.blurshield-text-phrase').forEach((span) => {
+    document.querySelectorAll('.zeroleak-text-phrase').forEach((span) => {
       const originalText = span.getAttribute('data-original-text') || span.getAttribute('data-masked-text') || span.textContent || '';
       // If the text rule was deleted, restore the original text node immediately
       if (!activeTextPhrases.has(originalText.trim().toLowerCase())) {
@@ -194,9 +194,9 @@
         }
       } else {
         if (currentSettings.hoverReveal) {
-          span.classList.add('blurshield-hover-reveal');
+          span.classList.add('zeroleak-hover-reveal');
         } else {
-          span.classList.remove('blurshield-hover-reveal');
+          span.classList.remove('zeroleak-hover-reveal');
         }
         span.setAttribute('data-original-text', originalText);
         span.setAttribute('data-masked-text', maskStringToChar(originalText, char));
@@ -211,13 +211,13 @@
           const elements = document.querySelectorAll(rule.selector);
           elements.forEach((el) => {
             if (isExtensionElement(el)) return;
-            el.classList.add('blurshield-masked-element');
+            el.classList.add('zeroleak-masked-element');
             if (currentSettings.hoverReveal) {
-              el.classList.add('blurshield-hover-reveal');
+              el.classList.add('zeroleak-hover-reveal');
             } else {
-              el.classList.remove('blurshield-hover-reveal');
+              el.classList.remove('zeroleak-hover-reveal');
             }
-            el.setAttribute('data-blurshield-id', rule.id);
+            el.setAttribute('data-zeroleak-id', rule.id);
           });
         } catch (e) {}
       }
@@ -231,12 +231,12 @@
   }
 
   function removeAllMasks() {
-    document.documentElement.removeAttribute('data-blurshield-hover-reveal');
-    document.querySelectorAll('.blurshield-masked-element').forEach((el) => {
-      el.classList.remove('blurshield-masked-element', 'blurshield-hover-reveal');
+    document.documentElement.removeAttribute('data-zeroleak-hover-reveal');
+    document.querySelectorAll('.zeroleak-masked-element').forEach((el) => {
+      el.classList.remove('zeroleak-masked-element', 'zeroleak-hover-reveal');
     });
 
-    document.querySelectorAll('.blurshield-text-phrase').forEach((mark) => {
+    document.querySelectorAll('.zeroleak-text-phrase').forEach((mark) => {
       const parent = mark.parentNode;
       if (parent) {
         const original = mark.getAttribute('data-original-text') || mark.getAttribute('data-masked-text') || mark.textContent || '';
@@ -272,7 +272,7 @@
           if (['script', 'style', 'noscript', 'textarea', 'input', 'code', 'pre'].includes(tag)) {
             return NodeFilter.FILTER_REJECT;
           }
-          if (parent.classList.contains('blurshield-text-phrase')) {
+          if (parent.classList.contains('zeroleak-text-phrase')) {
             return NodeFilter.FILTER_REJECT;
           }
           return regex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -301,7 +301,7 @@
         }
 
         const span = document.createElement('span');
-        span.className = `blurshield-text-phrase ${hoverClass}`.trim();
+        span.className = `zeroleak-text-phrase ${hoverClass}`.trim();
         span.setAttribute('data-original-text', match[0]);
         span.setAttribute('data-masked-text', maskStringToChar(match[0], char));
         span.textContent = '';
@@ -368,7 +368,7 @@
       return;
     }
 
-    const hoverClass = currentSettings.hoverReveal ? 'blurshield-hover-reveal' : '';
+    const hoverClass = currentSettings.hoverReveal ? 'zeroleak-hover-reveal' : '';
     const textRules = currentRules.filter(r => r.type === 'text' && r.text);
 
     pendingNodesToScan.forEach(node => {
@@ -378,21 +378,21 @@
         if (rule.type === 'element' && rule.selector) {
           try {
             if (node.matches && node.matches(rule.selector)) {
-              node.classList.add('blurshield-masked-element');
+              node.classList.add('zeroleak-masked-element');
               if (hoverClass) {
                 node.classList.add(hoverClass);
               } else {
-                node.classList.remove('blurshield-hover-reveal');
+                node.classList.remove('zeroleak-hover-reveal');
               }
             }
             if (node.querySelectorAll) {
               node.querySelectorAll(rule.selector).forEach(el => {
                 if (!isExtensionElement(el)) {
-                  el.classList.add('blurshield-masked-element');
+                  el.classList.add('zeroleak-masked-element');
                   if (hoverClass) {
                     el.classList.add(hoverClass);
                   } else {
-                    el.classList.remove('blurshield-hover-reveal');
+                    el.classList.remove('zeroleak-hover-reveal');
                   }
                 }
               });
@@ -419,7 +419,7 @@
 
   function isCleanClass(className) {
     if (!className || typeof className !== 'string') return false;
-    if (className.startsWith('blurshield-')) return false;
+    if (className.startsWith('zeroleak-')) return false;
     if (RANDOM_CLASS_REGEX.test(className)) return false;
     if (STATE_CLASS_REGEX.test(className)) return false;
     if (className.length < 2 || className.length > 35) return false;
@@ -428,7 +428,7 @@
 
   function isCleanId(id) {
     if (!id || typeof id !== 'string') return false;
-    if (id.startsWith('blurshield-')) return false;
+    if (id.startsWith('zeroleak-')) return false;
     if (RANDOM_ID_REGEX.test(id)) return false;
     if (/^\d+$/.test(id)) return false;
     return true;
@@ -642,22 +642,22 @@
     isPickerActive = true;
 
     hoverBox = document.createElement('div');
-    hoverBox.id = 'blurshield-hover-box';
+    hoverBox.id = 'zeroleak-hover-box';
     hoverTag = document.createElement('div');
-    hoverTag.id = 'blurshield-hover-tag';
+    hoverTag.id = 'zeroleak-hover-tag';
     hoverBox.appendChild(hoverTag);
     document.documentElement.appendChild(hoverBox);
 
     pickerBanner = document.createElement('div');
-    pickerBanner.id = 'blurshield-picker-banner';
+    pickerBanner.id = 'zeroleak-picker-banner';
     pickerBanner.innerHTML = `
-      <span class="blurshield-badge"></span>
+      <span class="zeroleak-badge"></span>
       <span>Click any element to blur</span>
-      <button id="blurshield-exit-btn">Exit (Esc)</button>
+      <button id="zeroleak-exit-btn">Exit (Esc)</button>
     `;
     document.documentElement.appendChild(pickerBanner);
 
-    pickerBanner.querySelector('#blurshield-exit-btn').addEventListener('click', stopElementPicker);
+    pickerBanner.querySelector('#zeroleak-exit-btn').addEventListener('click', stopElementPicker);
 
     window.addEventListener('mousemove', onPickerMouseMove, true);
     window.addEventListener('click', onPickerClick, true);
@@ -726,11 +726,11 @@
       }
     });
 
-    target.classList.add('blurshield-masked-element');
+    target.classList.add('zeroleak-masked-element');
     if (currentSettings.hoverReveal) {
-      target.classList.add('blurshield-hover-reveal');
+      target.classList.add('zeroleak-hover-reveal');
     } else {
-      target.classList.remove('blurshield-hover-reveal');
+      target.classList.remove('zeroleak-hover-reveal');
     }
     stopElementPicker();
   }
@@ -753,7 +753,7 @@
       e.stopPropagation();
 
       if (!currentSettings.masterEnabled) {
-        showToast('BlurShield is currently paused', 'warning');
+        showToast('ZeroLeak is currently paused', 'warning');
         return;
       }
 
@@ -769,11 +769,11 @@
   function isExtensionElement(element) {
     if (!element) return false;
     return !!(
-      element.id?.startsWith('blurshield-') ||
-      element.closest?.('#blurshield-picker-banner') ||
-      element.closest?.('#blurshield-hover-box') ||
-      element.closest?.('#blurshield-text-action-popup') ||
-      element.closest?.('#blurshield-toast-container')
+      element.id?.startsWith('zeroleak-') ||
+      element.closest?.('#zeroleak-picker-banner') ||
+      element.closest?.('#zeroleak-hover-box') ||
+      element.closest?.('#zeroleak-text-action-popup') ||
+      element.closest?.('#zeroleak-toast-container')
     );
   }
 
@@ -782,15 +782,15 @@
   // =========================================================================
 
   function showToast(message, type = 'success', duration = 2400) {
-    let container = document.getElementById('blurshield-toast-container');
+    let container = document.getElementById('zeroleak-toast-container');
     if (!container) {
       container = document.createElement('div');
-      container.id = 'blurshield-toast-container';
+      container.id = 'zeroleak-toast-container';
       (document.body || document.documentElement).appendChild(container);
     }
 
     const toast = document.createElement('div');
-    toast.className = `blurshield-toast blurshield-toast-${type}`;
+    toast.className = `zeroleak-toast zeroleak-toast-${type}`;
 
     let iconSvg = '';
     if (type === 'success') {
@@ -802,14 +802,14 @@
     }
 
     toast.innerHTML = `
-      <div class="blurshield-toast-icon">${iconSvg}</div>
-      <div class="blurshield-toast-message">${escapeHtml(message)}</div>
+      <div class="zeroleak-toast-icon">${iconSvg}</div>
+      <div class="zeroleak-toast-message">${escapeHtml(message)}</div>
     `;
 
     container.appendChild(toast);
 
     setTimeout(() => {
-      toast.classList.add('blurshield-toast-exit');
+      toast.classList.add('zeroleak-toast-exit');
       setTimeout(() => {
         if (toast.parentNode) {
           toast.parentNode.removeChild(toast);
@@ -841,9 +841,9 @@
     if (!el || isExtensionElement(el)) return null;
 
     // 1. Direct rule ID or class on element / ancestor
-    const maskedContainer = el.closest ? el.closest('.blurshield-masked-element, [data-blurshield-id]') : null;
+    const maskedContainer = el.closest ? el.closest('.zeroleak-masked-element, [data-zeroleak-id]') : null;
     if (maskedContainer) {
-      const ruleId = maskedContainer.getAttribute('data-blurshield-id');
+      const ruleId = maskedContainer.getAttribute('data-zeroleak-id');
       if (ruleId) {
         const found = currentRules.find(r => r.id === ruleId);
         if (found) return found;
@@ -852,7 +852,7 @@
     }
 
     // 2. Text phrase span
-    const textSpan = el.closest ? el.closest('.blurshield-text-phrase') : null;
+    const textSpan = el.closest ? el.closest('.zeroleak-text-phrase') : null;
     if (textSpan) {
       const orig = (textSpan.getAttribute('data-original-text') || textSpan.textContent || '').trim().toLowerCase();
       const found = currentRules.find(r => r.type === 'text' && r.text && r.text.trim().toLowerCase() === orig);
@@ -881,14 +881,14 @@
       return;
     }
 
-    const maskedContainer = targetEl.closest ? targetEl.closest('.blurshield-masked-element, [data-blurshield-id]') : null;
-    const ruleId = maskedContainer ? maskedContainer.getAttribute('data-blurshield-id') : null;
+    const maskedContainer = targetEl.closest ? targetEl.closest('.zeroleak-masked-element, [data-zeroleak-id]') : null;
+    const ruleId = maskedContainer ? maskedContainer.getAttribute('data-zeroleak-id') : null;
 
-    const textSpan = targetEl.closest ? targetEl.closest('.blurshield-text-phrase') : null;
+    const textSpan = targetEl.closest ? targetEl.closest('.zeroleak-text-phrase') : null;
     const textOriginal = textSpan ? (textSpan.getAttribute('data-original-text') || textSpan.textContent || '').trim().toLowerCase() : null;
 
-    chrome.storage.local.get(['blurshield_rules'], (result) => {
-      const allRules = result.blurshield_rules || {};
+    chrome.storage.local.get(['zeroleak_rules'], (result) => {
+      const allRules = result.zeroleak_rules || {};
       const hostRules = allRules[currentHost] || [];
 
       const initialCount = hostRules.length;
@@ -916,7 +916,7 @@
 
       if (updatedRules.length < initialCount) {
         allRules[currentHost] = updatedRules;
-        chrome.storage.local.set({ blurshield_rules: allRules }, () => {
+        chrome.storage.local.set({ zeroleak_rules: allRules }, () => {
           currentRules = updatedRules;
           applyAllRules();
           notifyBadgeCount();
@@ -924,8 +924,8 @@
         });
       } else if (maskedContainer) {
         // Fallback: If it had the class directly applied
-        maskedContainer.classList.remove('blurshield-masked-element', 'blurshield-hover-reveal');
-        maskedContainer.removeAttribute('data-blurshield-id');
+        maskedContainer.classList.remove('zeroleak-masked-element', 'zeroleak-hover-reveal');
+        maskedContainer.removeAttribute('data-zeroleak-id');
         maskedContainer.style.filter = '';
         showToast('Blur removed from element');
       } else {
@@ -985,8 +985,8 @@
   // =========================================================================
 
   function saveRule(newRule, onComplete) {
-    chrome.storage.local.get(['blurshield_rules'], (result) => {
-      const allRules = result.blurshield_rules || {};
+    chrome.storage.local.get(['zeroleak_rules'], (result) => {
+      const allRules = result.zeroleak_rules || {};
       if (!allRules[currentHost]) allRules[currentHost] = [];
 
       const exists = allRules[currentHost].some(
@@ -996,7 +996,7 @@
 
       if (!exists) {
         allRules[currentHost].push(newRule);
-        chrome.storage.local.set({ blurshield_rules: allRules }, () => {
+        chrome.storage.local.set({ zeroleak_rules: allRules }, () => {
           currentRules = allRules[currentHost];
           applyAllRules();
           notifyBadgeCount();
@@ -1061,11 +1061,11 @@
                 showToast(`Element already blurred`, 'info');
               }
             });
-            target.classList.add('blurshield-masked-element');
+            target.classList.add('zeroleak-masked-element');
             if (currentSettings.hoverReveal) {
-              target.classList.add('blurshield-hover-reveal');
+              target.classList.add('zeroleak-hover-reveal');
             } else {
-              target.classList.remove('blurshield-hover-reveal');
+              target.classList.remove('zeroleak-hover-reveal');
             }
           }
         } else {
@@ -1092,7 +1092,7 @@
         
         let textToUnmask = selectedText;
         if (!textToUnmask && target) {
-          const phraseSpan = target.closest ? target.closest('.blurshield-text-phrase') : null;
+          const phraseSpan = target.closest ? target.closest('.zeroleak-text-phrase') : null;
           if (phraseSpan) {
             textToUnmask = (phraseSpan.getAttribute('data-original-text') || phraseSpan.textContent || '').trim();
           }
@@ -1100,8 +1100,8 @@
 
         if (textToUnmask) {
           const targetLower = textToUnmask.toLowerCase();
-          chrome.storage.local.get(['blurshield_rules'], (result) => {
-            const allRules = result.blurshield_rules || {};
+          chrome.storage.local.get(['zeroleak_rules'], (result) => {
+            const allRules = result.zeroleak_rules || {};
             const hostRules = allRules[currentHost] || [];
             const initialCount = hostRules.length;
 
@@ -1114,7 +1114,7 @@
 
             if (updatedRules.length < initialCount) {
               allRules[currentHost] = updatedRules;
-              chrome.storage.local.set({ blurshield_rules: allRules }, () => {
+              chrome.storage.local.set({ zeroleak_rules: allRules }, () => {
                 currentRules = updatedRules;
                 applyAllRules();
                 notifyBadgeCount();
@@ -1138,8 +1138,8 @@
         const matches = Array.from(new Set(pageText.match(emailRegex) || [])).slice(0, 15);
 
         if (matches.length > 0) {
-          chrome.storage.local.get(['blurshield_rules'], (result) => {
-            const allRules = result.blurshield_rules || {};
+          chrome.storage.local.get(['zeroleak_rules'], (result) => {
+            const allRules = result.zeroleak_rules || {};
             if (!allRules[currentHost]) allRules[currentHost] = [];
 
             let addedCount = 0;
@@ -1158,7 +1158,7 @@
             });
 
             if (addedCount > 0) {
-              chrome.storage.local.set({ blurshield_rules: allRules }, () => {
+              chrome.storage.local.set({ zeroleak_rules: allRules }, () => {
                 currentRules = allRules[currentHost];
                 applyAllRules();
                 notifyBadgeCount();
@@ -1176,12 +1176,12 @@
       }
 
       case 'CLEAR_SITE_RULES': {
-        chrome.storage.local.get(['blurshield_rules'], (result) => {
-          const allRules = result.blurshield_rules || {};
+        chrome.storage.local.get(['zeroleak_rules'], (result) => {
+          const allRules = result.zeroleak_rules || {};
           const count = (allRules[currentHost] || []).length;
           allRules[currentHost] = [];
 
-          chrome.storage.local.set({ blurshield_rules: allRules }, () => {
+          chrome.storage.local.set({ zeroleak_rules: allRules }, () => {
             currentRules = [];
             removeAllMasks();
             removePrePaintStyles();
@@ -1197,7 +1197,7 @@
         currentSettings.masterEnabled = !!message.masterEnabled;
         loadAndApply();
         showToast(
-          currentSettings.masterEnabled ? '🛡️ BlurShield Resumed' : '⏸️ BlurShield Paused',
+          currentSettings.masterEnabled ? '🛡️ ZeroLeak Resumed' : '⏸️ ZeroLeak Paused',
           currentSettings.masterEnabled ? 'success' : 'info'
         );
         sendResponse({ success: true });
@@ -1206,7 +1206,7 @@
 
       case 'TOGGLE_PICKER':
         if (!currentSettings.masterEnabled) {
-          showToast('BlurShield is currently paused', 'warning');
+          showToast('ZeroLeak is currently paused', 'warning');
           sendResponse({ isPickerActive: false, error: 'MASTER_DISABLED' });
           break;
         }
@@ -1221,7 +1221,7 @@
 
       case 'START_PICKER':
         if (!currentSettings.masterEnabled) {
-          showToast('BlurShield is currently paused', 'warning');
+          showToast('ZeroLeak is currently paused', 'warning');
           sendResponse({ success: false, error: 'MASTER_DISABLED' });
           break;
         }
@@ -1264,7 +1264,7 @@
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && (changes.blurshield_settings || changes.blurshield_rules)) {
+    if (area === 'local' && (changes.zeroleak_settings || changes.zeroleak_rules)) {
       loadAndApply();
     }
   });

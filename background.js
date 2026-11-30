@@ -1,4 +1,4 @@
-// BlurShield Background Service Worker (Manifest V3)
+// ZeroLeak Background Service Worker (Manifest V3)
 // Production-grade context menu orchestration, badge state management, and messaging
 
 /**
@@ -17,61 +17,61 @@ function setupContextMenus() {
 
     // 1. Root Parent Item
     chrome.contextMenus.create({
-      id: 'blurshield-parent',
-      title: 'BlurShield',
+      id: 'zeroleak-parent',
+      title: 'ZeroLeak',
       contexts: ['all']
     }, onMenuCreated);
 
     // Group 1: Element Blur / Unblur
     chrome.contextMenus.create({
-      id: 'blurshield-blur-element',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-blur-element',
+      parentId: 'zeroleak-parent',
       title: 'Blur This Element',
       contexts: ['all']
     }, onMenuCreated);
 
     chrome.contextMenus.create({
-      id: 'blurshield-unblur-element',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-unblur-element',
+      parentId: 'zeroleak-parent',
       title: 'Unblur This Element',
       contexts: ['all']
     }, onMenuCreated);
 
     // Separator 1
     chrome.contextMenus.create({
-      id: 'blurshield-sep-1',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-sep-1',
+      parentId: 'zeroleak-parent',
       type: 'separator',
       contexts: ['all']
     }, onMenuCreated);
 
     // Group 2: Text Mask / Unmask
     chrome.contextMenus.create({
-      id: 'blurshield-mask-selection',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-mask-selection',
+      parentId: 'zeroleak-parent',
       title: 'Mask Selected Text',
       contexts: ['all']
     }, onMenuCreated);
 
     chrome.contextMenus.create({
-      id: 'blurshield-unmask-selection',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-unmask-selection',
+      parentId: 'zeroleak-parent',
       title: 'Unmask Selected Text',
       contexts: ['all']
     }, onMenuCreated);
 
     // Separator 2
     chrome.contextMenus.create({
-      id: 'blurshield-sep-2',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-sep-2',
+      parentId: 'zeroleak-parent',
       type: 'separator',
       contexts: ['all']
     }, onMenuCreated);
 
     // Group 3: Element Picker
     chrome.contextMenus.create({
-      id: 'blurshield-pick-element',
-      parentId: 'blurshield-parent',
+      id: 'zeroleak-pick-element',
+      parentId: 'zeroleak-parent',
       title: 'Select Element to Blur (Alt+Shift+B)',
       contexts: ['all']
     }, onMenuCreated);
@@ -93,7 +93,7 @@ function syncContextMenusFromStorage() {
 
 // Extension installation & upgrade initialization
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.get(['blurshield_settings', 'blurshield_rules'], (result) => {
+  chrome.storage.local.get(['zeroleak_settings', 'zeroleak_rules'], (result) => {
     const defaultSettings = {
       masterEnabled: true,
       blurIntensity: 8,
@@ -102,16 +102,16 @@ chrome.runtime.onInstalled.addListener(() => {
       hoverReveal: false
     };
 
-    if (!result.blurshield_settings) {
-      chrome.storage.local.set({ blurshield_settings: defaultSettings }, () => {
+    if (!result.zeroleak_settings) {
+      chrome.storage.local.set({ zeroleak_settings: defaultSettings }, () => {
         setupContextMenus();
       });
     } else {
       setupContextMenus();
     }
 
-    if (!result.blurshield_rules) {
-      chrome.storage.local.set({ blurshield_rules: {} });
+    if (!result.zeroleak_rules) {
+      chrome.storage.local.set({ zeroleak_rules: {} });
     }
   });
 });
@@ -124,7 +124,7 @@ chrome.runtime.onStartup.addListener(() => {
 // Listen for storage changes to dynamically sync badge
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === 'local') {
-    if (changes.blurshield_settings || changes.blurshield_rules) {
+    if (changes.zeroleak_settings || changes.zeroleak_rules) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs[0] && tabs[0].id) {
           updateBadgeForTab(tabs[0].id);
@@ -148,23 +148,23 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   };
 
   switch (info.menuItemId) {
-    case 'blurshield-blur-element':
+    case 'zeroleak-blur-element':
       payload.action = 'BLUR_CLICKED_ELEMENT';
       break;
 
-    case 'blurshield-unblur-element':
+    case 'zeroleak-unblur-element':
       payload.action = 'UNBLUR_CLICKED_ELEMENT';
       break;
 
-    case 'blurshield-mask-selection':
+    case 'zeroleak-mask-selection':
       payload.action = 'MASK_SELECTION_TEXT';
       break;
 
-    case 'blurshield-unmask-selection':
+    case 'zeroleak-unmask-selection':
       payload.action = 'UNMASK_SELECTION_TEXT';
       break;
 
-    case 'blurshield-pick-element':
+    case 'zeroleak-pick-element':
       payload.action = 'START_PICKER';
       break;
 
@@ -173,11 +173,11 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 
   // Ensure masterEnabled is active if user triggers a blur/mask action
-  chrome.storage.local.get(['blurshield_settings'], (result) => {
-    const settings = result.blurshield_settings || { masterEnabled: true };
+  chrome.storage.local.get(['zeroleak_settings'], (result) => {
+    const settings = result.zeroleak_settings || { masterEnabled: true };
     if (!settings.masterEnabled) {
       settings.masterEnabled = true;
-      chrome.storage.local.set({ blurshield_settings: settings });
+      chrome.storage.local.set({ zeroleak_settings: settings });
     }
 
     chrome.tabs.sendMessage(tab.id, payload, () => {
@@ -239,14 +239,14 @@ async function updateBadgeForTab(tabId) {
       domain = new URL(tab.url).hostname;
     }
 
-    chrome.storage.local.get(['blurshield_settings', 'blurshield_rules'], (result) => {
-      const settings = result.blurshield_settings || { masterEnabled: true };
+    chrome.storage.local.get(['zeroleak_settings', 'zeroleak_rules'], (result) => {
+      const settings = result.zeroleak_settings || { masterEnabled: true };
       if (!settings.masterEnabled) {
         chrome.action.setBadgeText({ tabId, text: 'OFF' });
         chrome.action.setBadgeBackgroundColor({ tabId, color: '#ef4444' });
         return;
       }
-      const rules = result.blurshield_rules || {};
+      const rules = result.zeroleak_rules || {};
       const count = (rules[domain] || []).length;
       updateBadgeText(tabId, count);
     });

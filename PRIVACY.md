@@ -1,14 +1,14 @@
-# Privacy Policy for BlurShield
+# Privacy Policy for ZeroLeak
 
 **Effective Date:** August 18, 2026  
 **Last Updated:** August 18, 2026  
 
-BlurShield ("we", "our", or "the Extension") is committed to protecting your privacy. This Privacy Policy explains our practices regarding the collection, use, and disclosure of information through the BlurShield Chrome Extension.
+ZeroLeak ("we", "our", or "the Extension") is committed to protecting your privacy. This Privacy Policy explains our practices regarding the collection, use, and disclosure of information through the ZeroLeak Chrome Extension.
 
 ---
 
 ### 1. Summary of Core Principles
-- **No Data Collection:** BlurShield does **NOT** collect, log, transmit, or sell any personal data, browsing history, keystrokes, or page content.
+- **No Data Collection:** ZeroLeak does **NOT** collect, log, transmit, or sell any personal data, browsing history, keystrokes, or page content.
 - **100% Local Execution:** All masking, blurring, and rule matching operations occur directly inside your browser on your local device.
 - **No Remote Servers or Analytics:** We do not maintain external servers, databases, or third-party tracking scripts (such as Google Analytics).
 
@@ -16,7 +16,7 @@ BlurShield ("we", "our", or "the Extension") is committed to protecting your pri
 
 ### 2. Information We Handle and Why
 
-BlurShield only handles the minimal data necessary to provide its core functionality:
+ZeroLeak only handles the minimal data necessary to provide its core functionality:
 
 #### A. User Configuration & Masking Rules (Stored Locally)
 - **What:** Blur intensities, custom masked phrases/words, DOM element selectors, and site-specific toggle states.
@@ -24,7 +24,7 @@ BlurShield only handles the minimal data necessary to provide its core functiona
 - **Access:** This data is never sent to external servers or accessible to third parties.
 
 #### B. Webpage Content & Interaction
-- **What:** When you activate the Visual Element Picker or set up a blur rule, BlurShield identifies DOM elements and text nodes on the currently active tab.
+- **What:** When you activate the Visual Element Picker or set up a blur rule, ZeroLeak identifies DOM elements and text nodes on the currently active tab.
 - **Processing:** This processing happens purely in memory within the client-side JavaScript sandbox of the webpage you are viewing. No webpage text, images, or metadata are ever saved or transmitted.
 
 ---
@@ -46,9 +46,9 @@ BlurShield only handles the minimal data necessary to provide its core functiona
 ---
 
 ### 5. Data Retention and Deletion
-You maintain complete control over all data stored by BlurShield:
+You maintain complete control over all data stored by ZeroLeak:
 - You can delete rules for individual websites or clear all stored data at any time directly through the extension's popup dashboard.
-- Uninstalling BlurShield from Google Chrome instantly removes all locally stored rules and configurations.
+- Uninstalling ZeroLeak from Google Chrome instantly removes all locally stored rules and configurations.
 
 ---
 
@@ -59,4 +59,4 @@ We may update this Privacy Policy from time to time to reflect improvements or r
 
 ### 7. Contact Information
 If you have any questions or feedback regarding this Privacy Policy, please reach out via:
-- **GitHub Issues / Repository:** [BlurShield on GitHub](https://github.com/nfsnayem/blurShield)
+- **GitHub Issues / Repository:** [ZeroLeak on GitHub](https://github.com/nfsnayem/ZeroLeak)
